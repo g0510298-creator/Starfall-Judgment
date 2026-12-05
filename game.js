@@ -865,17 +865,25 @@ function renderLine(line) {
     
     if (line.bg !== undefined) {
         let currentBg = line.bg;
-        // 只有在「尚未驅散黑霧（!mistCleared）」且錯 1 次以上時，才顯示兩道裂痕與黑霧圖
         if (!mistCleared && wrongCount >= 1 && currentBg === "game/images/bg_hall_crack1.jpeg") {
             currentBg = "game/images/bg_hall_crack2.jpeg";
         }
-        document.getElementById("bg").src = currentBg;
-        document.getElementById("bg").style.display = currentBg ? "block" : "none";
+        const bgImg = document.getElementById("bg");
+        if (currentBg) {
+            if (!bgImg.src.endsWith(currentBg)) {
+                bgImg.src = currentBg;
+            }
+            bgImg.style.display = "block";
+        } else {
+            bgImg.style.display = "none";
+        }
     }
     
     const charImg = document.getElementById("char");
     if (line.char) {
-        charImg.src = line.char;
+        if (!charImg.src.endsWith(line.char)) {
+            charImg.src = line.char;
+        }
         charImg.style.display = "block";
         charImg.style.left = line.pos === "left" ? "22%" : (line.pos === "right" ? "78%" : "50%");
     } else {
