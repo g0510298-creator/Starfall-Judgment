@@ -741,6 +741,46 @@ let wrongCount = 0;
 let isChoosing = false;
 let mistCleared = false;
 
+// ========== 自動資源預載系統（解決切換畫面與播聲音慢半拍卡頓） ==========
+const preloadedImages = [];
+const preloadedAudio = {};
+
+function preloadAssets() {
+    const imgSet = new Set([
+        "game/images/bg_hall_crack2.jpeg",
+        "game/images/overlay_corrupt.png"
+    ]);
+    const audioSet = new Set([
+        "game/audio/sfx_crack.wav",
+        "game/audio/sfx_bell.wav"
+    ]);
+
+    script.forEach(line => {
+        if (line.bg) imgSet.add(line.bg);
+        if (line.char) imgSet.add(line.char);
+        if (line.inspect && line.inspect.img) imgSet.add(line.inspect.img);
+        if (line.se) audioSet.add(line.se);
+        if (line.bgm) audioSet.add(line.bgm);
+    });
+
+    imgSet.forEach(src => {
+        const img = new Image();
+        img.src = src;
+        preloadedImages.push(img);
+    });
+
+    audioSet.forEach(src => {
+        const audio = new Audio();
+        audio.preload = "auto";
+        audio.src = src;
+        audio.load();
+        preloadedAudio[src] = audio;
+    });
+}
+
+window.addEventListener("DOMContentLoaded", preloadAssets);
+
+
 // 點擊封面「開始裁決」按鈕啟動遊戲
 function startGame() {
     const sePlayer = document.getElementById("se-player");
@@ -843,9 +883,14 @@ function renderLine(line) {
     }
 
     if (line.se) {
-        const sePlayer = document.getElementById("se-player");
-        sePlayer.src = line.se;
-        sePlayer.play().catch(err => console.log("音效播放失敗：", err));
+        if (preloadedAudio[line.se]) {
+            const sound = preloadedAudio[line.se].cloneNode();
+            sound.play().catch(err => console.log("音效播放失敗：", err));
+        } else {
+            const sePlayer = document.getElementById("se-player");
+            sePlayer.src = line.se;
+            sePlayer.play().catch(err => console.log("音效播放失敗：", err));
+        }
     }
 
     if (line.bgm) {
